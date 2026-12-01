@@ -1,0 +1,10 @@
+# Training and APACC inference (Google Colab, NVIDIA T4 GPU).
+# torch and timm are the versions recorded in the training logs (results/training_logs) of the additional-seed runs.
+# The Colab image also provided torchvision, scikit-learn and Pillow; their versions were not recorded.
+torch==2.14.1
+timm==1.0.31
+torchvision
+scikit-learn
+pillow
+pandas
+numpy
