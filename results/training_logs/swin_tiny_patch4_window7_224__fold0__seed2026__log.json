@@ -1,0 +1,56 @@
+{
+ "model": "swin_tiny_patch4_window7_224",
+ "fold": 0,
+ "train_seed": 2026,
+ "epoch_loss": [
+  0.5591384842991829,
+  0.3880447864532471,
+  0.4146054431796074,
+  0.29520288556814195,
+  0.3342072382569313,
+  0.2910064414143562,
+  0.23955705612897873,
+  0.2214794173836708,
+  0.21594333574175834,
+  0.21436522230505944,
+  0.2195522241294384,
+  0.21071186661720276,
+  0.20481707006692887,
+  0.2073616862297058,
+  0.2033299796283245
+ ],
+ "train_seconds": 73.19803380966187,
+ "total_seconds": 75.30820488929749,
+ "n_train_sub": 623,
+ "n_calib": 110,
+ "n_test": 184,
+ "sampling_weights_normal_abnormal": [
+  0.006097560975609756,
+  0.002178649237472767
+ ],
+ "samples_per_epoch": 623,
+ "pretrained_tag": "ms_in1k",
+ "pretrained_hf_hub_id": "timm/swin_tiny_patch4_window7_224.ms_in1k",
+ "n_params": 27520892,
+ "env": {
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "timm": "1.0.31",
+  "cuda": "13.0",
+  "gpu": "Tesla T4",
+  "cudnn_deterministic": false
+ },
+ "config": {
+  "batch_size": 32,
+  "epochs": 15,
+  "lr": 0.0001,
+  "weight_decay": 0.0001,
+  "label_smoothing": 0.1,
+  "warmup_epochs": 2,
+  "n_folds": 5,
+  "cv_seed": 42,
+  "img_size": 224,
+  "calib_fraction": 0.15,
+  "calib_seed": 123
+ }
+}
