@@ -1,0 +1,7 @@
+engine vs original metric functions (Herlev, 48 resamples x 5 configs), max |diff|: {'accuracy': '0.0e+00', 'macro_f1': '0.0e+00', 'auroc': '1.1e-16', 'sensitivity': '0.0e+00', 'ece15': '6.6e-16', 'ece15_mass': '7.8e-16', 'nll': '8.3e-17', 'brier': '4.2e-17', 'aurc': '5.2e-18', 'zero_err_cov': '0.0e+00', 'excess_aurc': '9.6e-16'}
+Herlev bootstrap B=10000: 11 s
+engine vs original APACC bootstrap (B=1000, original resamples): max |CI diff| by metric {'accuracy': 1.2576745200831851e-16, 'aurc': 1.206445967433245e-16, 'auroc': 1.3877787807814457e-16, 'brier': 1.4224732503009818e-16, 'ece15': 1.1102230246251565e-16, 'ece15_mass': 3.237776990498188e-05, 'nll': 2.220446049250313e-16, 'sensitivity': 1.249000902703301e-16}
+APACC smear bootstrap B=10000: 436 s
+APACC image bootstrap B=10000: 642 s
+original NB5 p values and Holm values reproduced
+done

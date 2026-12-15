@@ -1,0 +1,9 @@
+,value
+n_images,6402.0
+n_abnormal,576.0
+abnormal_class_proportion,0.08997188378631678
+all_normal_accuracy,0.9100281162136832
+all_normal_sensitivity,0.0
+all_normal_specificity,1.0
+constant_prevalence_nll,0.30247276761685293
+pr_auc_no_skill,0.08997188378631678

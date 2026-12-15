@@ -30,6 +30,9 @@ results/
   herlev/   Reference outputs of the Herlev analysis
   apacc/    Reference outputs of the APACC analysis
   training_logs/   Per-run training logs of the additional-seed runs (loss, run settings, software environment)
+revision/
+  scripts/   Analyses added during the Cancers minor revision (v1.1); see 'Revision analyses (v1.1)'
+  results/   Reference outputs of those analyses (A1 to A8, A10 to A13)
 requirements.txt            Analysis and figures (exact versions)
 requirements-training.txt   Training and inference (Colab)
 ```
@@ -59,7 +62,8 @@ The shared files contain image file names, labels and model outputs only. Model 
   - Calibration: ECE (15 equal-width bins; also 10, 20 and 15 equal-mass bins), NLL, Brier score.
   - Selective prediction: standard empirical AURC and zero-error coverage, with confidence = maximum softmax probability.
 - **Referral:** confidence thresholds are selected on the calibration subset for target coverages of 50% to 90% and applied unchanged to the test fold. Class-specific errors among retained predictions are reported with Wilson 95% intervals.
-- **Statistics:** corrected resampled t-test (Nadeau and Bengio; test/train ratio 0.25) with Holm adjustment within each comparison. All comparisons are exploratory.
+- **Statistics (v1.0, original submission):** corrected resampled t-test (Nadeau and Bengio; test/train ratio 0.25) with Holm adjustment within each comparison. All comparisons are exploratory.
+  In v1.1 (revision), the primary inference is a paired cluster bootstrap with BCa intervals; see [Revision analyses (v1.1)](#revision-analyses-v11).
 - **APACC:** nothing is fitted on APACC. Temperatures and referral thresholds come from each run's Herlev calibration subset. Sampling uncertainty is estimated with a smear-level bootstrap: 1,000 resamples of the 20 smears, `numpy.random.default_rng(20261129 + b)`.
 
 ## Reproducing the results
@@ -94,6 +98,83 @@ The main output files are:
 - `herlev_revision_results.xlsx`: per-fold metrics, paired tests, temperatures, referral and diagnostics.
 - `per_fold_per_seed_metrics.csv`
 - `apacc_external_validation_results.xlsx`, together with the APACC CSV files.
+
+## Revision analyses (v1.1)
+
+Release **v1.0** is the version that accompanied the original submission. Release **v1.1** adds the analyses run for the minor revision requested by the reviewers of *Cancers*. Everything from v1.0 is unchanged: the training code, data, original analysis scripts and the reference results in `results/`. No model was retrained. The revision scripts import the original modules in `analysis/` without modifying them, and they reuse the same temperatures, probabilities, thresholds and metric definitions.
+
+### Statistical inference
+
+The revision replaced the corrected resampled t-test with a **paired cluster bootstrap** as the primary inference method. All configurations are compared on the same resamples.
+
+- **Herlev:** the five training seeds are resampled, and the test images are resampled within each fold. The data partitions are held fixed. Image draws use `numpy.random.default_rng(20261217)` (one stream per fold, in fold order), and seed draws use `default_rng(20261218)`.
+- **APACC:** the five training seeds and the 20 test smears are resampled. Smear draws use `default_rng(20261219)`, and seed draws use `default_rng(20261220)`.
+- **Resamples and intervals:** B = 10,000. Intervals are bias-corrected and accelerated (BCa), with the acceleration estimated by the jackknife. P values are obtained by inverting the BCa interval and are floored at 2/(B+1). An interval is flagged as unstable when an adjusted quantile falls in the outer 0.1% of the replicates.
+- **Multiplicity:** Holm adjustment across the ten metrics within each comparison. The hypotheses, comparison families and significance level (0.05) are those of v1.0.
+- **Scope:** because the partitions are fixed, the inference reflects variability from test images (or smears) and training seeds, but not from drawing new training sets.
+- **Original test kept as a sensitivity analysis:** the v1.0 test (`NB-5`) and other variants are recomputed in `a6_test_sensitivity.py`.
+- **False omission rate (FOR):** undefined (NaN) when no predicted-Normal image is retained. Such evaluations are excluded from means (`a10b_apacc_referral_bca_FORnan.py`).
+
+### Script map
+
+All scripts are in `revision/scripts/`, and their reference outputs are in `revision/results/`. Labels such as `SN2` in script names and docstrings are working labels used during the revision. The final table and figure numbers are those of the published article.
+
+| Script | What it computes | Reference outputs |
+|---|---|---|
+| `rev_common.py`, `boot_engine.py` | Shared loaders (original modules, unmodified), and the vectorised paired-bootstrap metric engine, checked against the original metric functions | (used by the scripts below) |
+| `a1_selective_stats.py` | Excess AURC, paired AURC differences, effect sizes, seed-42 sensitivity | `A1/` |
+| `a2_referral.py` | False negatives and denominators, target vs. realized coverage, threshold interpolation and ties, undefined FOR values | `A2/` |
+| `a3_apacc_discrimination.py` | APACC sensitivity, specificity, AUROC, PR-AUC, all-Normal and constant-probability references, Abnormal-class calibration | `A3/` |
+| `a4_apacc_decomposition.py` | APACC split-half analysis: local recalibration and threshold refitting (exploratory) | `A4/` |
+| `a5_calibration_robustness.py` | Wider temperature search interval, ECE under nine binning schemes, reliability diagrams, member complementarity | `A5/` |
+| `a5d_calfirst_wide_T.py` | Effect of the wider Swin-Tiny temperature interval on H2-CalFirst | `A5/A5d_*` |
+| `a5e_complementarity_recovery.py` | Ensemble error recovery (single-member vs. shared errors) | `A5/A5e_*` |
+| `a6_test_sensitivity.py`, `a6_postprocess.py`, `a6_bca.py`, `a6_report.py` | Paired cluster bootstrap for all comparisons (Herlev and APACC), BCa intervals and p values, Holm adjustment, comparison with the original test | `A6/A6_*`, `A6/A6b_*`, `A6_run.txt` |
+| `a7_apacc_means_bca.py` | BCa intervals for the APACC per-configuration means | `A6/A7_*`, `A7_run.txt` |
+| `a8_exclude_seed42.py` | Sensitivity analysis excluding seed 42 | `A6/A8_*`, `A8_run.txt` |
+| `a10_apacc_referral_bca.py`, `a10b_apacc_referral_bca_FORnan.py` | APACC referral outcomes at the Herlev thresholds with BCa intervals (FOR as NaN in `a10b`, the reported version) | `A6/A10_*` |
+| `a11_matched_coverage_curves.py` | Matched-coverage curves, Herlev and APACC | `A6/A11_*`, `A11_run.txt` |
+| `a12_apacc_reference_bca.py` | APACC PR-AUC, Abnormal-class ECE and mean probability, and NLL relative to a constant-probability reference | `A6/A12_*` |
+| `a13_herlev_referral_bca.py` | Herlev referral outcomes at calibration-derived thresholds with BCa intervals (reproduces the Herlev referral table) | `A6/A13_*` |
+| `make_fig9_revision.py` | APACC external-validation figure with BCa intervals (revision copy of the Figure 9 code; the original script is unchanged) | `A6/fig9_*` |
+| `make_figSN2_matched_coverage.py` | Matched-coverage figure | `A6/figSN2_matched_coverage_*` |
+| `make_figSN2_apacc_pr_calibration.py` | APACC precision-recall and Abnormal-class calibration figure | `A6/figSN2_apacc_pr_calibration*` |
+| `make_figSN3_herlev_abnormal_reliability.py` | Herlev Abnormal-class reliability diagram | `A5/figSN3_*` |
+
+`revision/results/A7_fig/` holds an intermediate version of the APACC figure, kept for traceability. The bootstrap cache of `a3` (a pickle file) is not included, because the script recreates it.
+
+### Running the revision analyses
+
+Unpack the APACC logits first (see "Reproducing the results"). Then run the scripts from the repository root with these two environment variables, which tell the shared loader where the repository and the APACC logits are:
+
+```bash
+export HERLEV_REPO=$(pwd) APACC_LOGITS=$(pwd)/data/apacc_logits
+S=revision/scripts; O=outputs/revision
+python $S/a1_selective_stats.py $O/A1
+python $S/a2_referral.py $O/A2 1000
+python $S/a3_apacc_discrimination.py $O/A3 1000
+python $S/a4_apacc_decomposition.py $O/A4 100
+python $S/a5_calibration_robustness.py $O/A5
+python $S/a5d_calfirst_wide_T.py $O/A5
+python $S/a5e_complementarity_recovery.py $O/A5
+python $S/make_figSN3_herlev_abnormal_reliability.py $O/A5
+mkdir -p $O/A6
+python $S/a6_test_sensitivity.py $O/A6 10000     # about 20 minutes on a CPU
+python $S/a6_postprocess.py $O/A6
+python $S/a6_bca.py $O/A6
+python $S/a6_report.py $O/A6
+python $S/a7_apacc_means_bca.py $O/A6           # about 7 minutes
+python $S/a8_exclude_seed42.py $O/A6            # about 6 minutes
+python $S/a10b_apacc_referral_bca_FORnan.py $O/A6
+python $S/a11_matched_coverage_curves.py $O/A6
+python $S/a12_apacc_reference_bca.py $O/A6
+python $S/a13_herlev_referral_bca.py $O/A6
+python $S/make_figSN2_matched_coverage.py $O/A6
+python $S/make_figSN2_apacc_pr_calibration.py $O/A6
+python $S/make_fig9_revision.py results/herlev results/apacc $O/A6 $O/A6/A7_apacc_means_bca.csv
+```
+
+The scripts use the package versions in `requirements.txt`. The bootstrap seeds are fixed, so the outputs should match the files in `revision/results/`.
 
 ## Retraining from images (optional, GPU)
 

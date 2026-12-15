@@ -1,0 +1,31 @@
+{
+ "B": 10000,
+ "seeds_used": [
+  42,
+  123,
+  456,
+  789,
+  2026
+ ],
+ "rng": "numpy.random.default_rng(seed).multinomial, all replicates drawn at once",
+ "herlev_image_resample_seed": 20261217,
+ "herlev_seed_resample_seed": 20261218,
+ "apacc_smear_seed": 20261219,
+ "apacc_seed_resample_seed": 20261220,
+ "apacc_image_seed": "default_rng([20261221, chunk_start]) per chunk of 1000",
+ "engine_max_dev": {
+  "accuracy": 0.0,
+  "macro_f1": 0.0,
+  "auroc": 1.1102230246251565e-16,
+  "sensitivity": 0.0,
+  "ece15": 6.626643678231403e-16,
+  "ece15_mass": 7.771561172376096e-16,
+  "nll": 8.326672684688674e-17,
+  "brier": 4.163336342344337e-17,
+  "aurc": 5.204170427930421e-18,
+  "zero_err_cov": 0.0,
+  "excess_aurc": 9.595189226496714e-16
+ },
+ "numpy": "2.5.3",
+ "pandas": "3.0.5"
+}

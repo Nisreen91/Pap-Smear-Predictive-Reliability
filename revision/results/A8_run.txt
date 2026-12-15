@@ -1,0 +1,18 @@
+bootstraps 346 s
+Herlev sig without 42: 45 sig all5: 42 changed: 7 sign changes: 4
+                   comparison        metric  estimate       lo        hi    holm  holm_all5  unstable
+0        H2-Uncal - Swin-Tiny      accuracy  0.008715  0.00271   0.01633 0.02739    0.05071     False
+1        H2-Uncal - Swin-Tiny      macro_f1    0.0119 0.003865   0.02214 0.02449    0.05071     False
+15      H2-Uncal - TinyViT-5M    ece15_mass   0.04252  0.03654   0.05357   0.002      0.002      True
+65  H2-CalAfter - H2-CalFirst    ece15_mass  -0.01042 -0.01521 -0.004058 0.01717     0.2415     False
+69  H2-CalAfter - H2-CalFirst  zero_err_cov   0.01009 0.002735   0.03078 0.03271   0.002721     False
+75     H2-Uncal - H2-CalFirst    ece15_mass   0.04389  0.04033   0.04996   0.002      0.002      True
+79     H2-Uncal - H2-CalFirst  zero_err_cov   0.01009 0.002735   0.03078 0.01869   0.002449     False
+APACC sig without 42: 29 sig all5: 27 changed: 6 sign changes: 4
+                   comparison       metric  estimate       lo        hi     holm  holm_all5  unstable
+86       H2-Uncal - Swin-Tiny          nll   -0.1036  -0.2387  -0.02909  0.01735    0.05347     False
+93      H2-Uncal - TinyViT-5M  sensitivity   0.05694  0.02702    0.1044 0.002603     0.2925     False
+98      H2-Uncal - TinyViT-5M         aurc  -0.01338 -0.03084 -0.003519  0.05461    0.01206     False
+113  H2-CalFirst - TinyViT-5M  sensitivity   0.05903  0.02544    0.1118 0.003047      0.144     False
+133  H2-CalAfter - TinyViT-5M  sensitivity   0.05694  0.02702    0.1044 0.002603      0.209     False
+138  H2-CalAfter - TinyViT-5M         aurc  -0.01338 -0.03085 -0.003522  0.05454    0.01204     False
