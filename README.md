@@ -144,7 +144,7 @@ All scripts are in `revision/scripts/`, and their reference outputs are in `revi
 | `a6_test_sensitivity.py`, `a6_postprocess.py`, `a6_bca.py`, `a6_report.py` | Paired cluster bootstrap for all comparisons (Herlev and APACC), BCa intervals and p values, Holm adjustment, comparison with the original test | `A6/A6_*`, `A6/A6b_*`, `A6_run.txt` |
 | `a7_apacc_means_bca.py` | BCa intervals for the APACC per-configuration means | `A6/A7_*`, `A7_run.txt` |
 | `a8_exclude_seed42.py` | Sensitivity analysis excluding seed 42 | `A6/A8_*`, `A8_run.txt` |
-| `a10_apacc_referral_bca.py`, `a10b_apacc_referral_bca_FORnan.py` | APACC referral outcomes at the Herlev thresholds with BCa intervals (FOR as NaN in `a10b`, the reported version) | `A6/A10_*` |
+| `a10b_apacc_referral_bca_FORnan.py` | APACC referral outcomes at the Herlev thresholds with BCa intervals (FOR as NaN when undefined) | `A6/A10_*` |
 | `a11_matched_coverage_curves.py` | Matched-coverage curves, Herlev and APACC | `A6/A11_*`, `A11_run.txt` |
 | `a12_apacc_reference_bca.py` | APACC PR-AUC, Abnormal-class ECE and mean probability, and NLL relative to a constant-probability reference | `A6/A12_*` |
 | `a13_herlev_referral_bca.py` | Herlev referral outcomes at calibration-derived thresholds with BCa intervals (reproduces the Herlev referral table) | `A6/A13_*` |
@@ -153,7 +153,7 @@ All scripts are in `revision/scripts/`, and their reference outputs are in `revi
 | `make_figSN2_apacc_pr_calibration.py` | APACC precision-recall and Abnormal-class calibration figure | `A6/figSN2_apacc_pr_calibration*` |
 | `make_figSN3_herlev_abnormal_reliability.py` | Herlev Abnormal-class reliability diagram | `A5/figSN3_*` |
 
-`revision/results/A7_fig/` holds an intermediate version of the APACC figure, kept for traceability. In the final v1.1 check, `revision/results/A6/A7_apacc_unit_points.csv` was regenerated with the current script; the earlier copy had an extra `zero_err_cov` column, identical to the one in `results/apacc/apacc_per_unit_metrics.csv`. The bootstrap cache of `a3` (a pickle file) is not included, because the script recreates it.
+In the final v1.1 check, `revision/results/A6/A7_apacc_unit_points.csv` was regenerated with the current script; the earlier copy had an extra `zero_err_cov` column, identical to the one in `results/apacc/apacc_per_unit_metrics.csv`. The bootstrap cache of `a3` (a pickle file) is not included, because the script recreates it.
 
 ### Article tables and figures
 
@@ -167,7 +167,7 @@ Outputs are written to the folders given on the command lines in this README; `r
 | Table 6 | `analysis/herlev_revision_analysis.py` | `herlev_revision_results.xlsx` (`Referral_devThresholds`) |
 | Figures 5 to 8 | `figures/make_result_figures.py` | figure files written to the output folder |
 | Table 8 | `analysis/external_validation_apacc.py`; BCa intervals from `a7_apacc_means_bca.py` | `results/apacc/`, `revision/results/A6/A7_apacc_means_bca.csv` |
-| Figure 9 | `make_fig9_revision.py` (writes `fig9_apacc_external_validation.*`) | `revision/results/A6/fig9_apacc_external_validation_revised.*` |
+| Figure 9 | `make_fig9_revision.py` (writes `fig9_apacc_external_validation.*`) | `revision/results/A6/fig9_apacc_external_validation.*` |
 | Figure 10 | `a11_matched_coverage_curves.py`, `make_figSN2_matched_coverage.py` | `revision/results/A6/A11_*`, `figSN2_matched_coverage_curves.*` |
 | Tables S1, S3, S4, S9 and S10 | `analysis/herlev_revision_analysis.py` | `herlev_revision_results.xlsx`, `per_fold_per_seed_metrics.csv` |
 | Table S2 | `analysis/herlev_revision_analysis.py` (temperatures); subset sizes from `data/herlev_fold_assignments_verified.csv` | `herlev_revision_results.xlsx` (`Temperatures`) |

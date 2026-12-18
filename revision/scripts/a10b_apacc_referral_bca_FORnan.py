@@ -3,7 +3,7 @@ cluster bootstrap and BCa intervals (same smear and seed draws as A6/A7). Outcom
 coverage, abnormal retained as Normal (retained FN / all Abnormal), FOR (retained FN / retained predicted Normal),
 retained predicted-Normal fraction, retained FN count. Also the retrospective matched-coverage diagnostic (no inference).
 Version b (15 Dec 2026): FOR is undefined (NaN) when no predicted-Normal image is retained and is excluded from
-all means (point estimates, bootstrap replicates, jackknife). Outputs carry the suffix _FORnan; the earlier outputs are kept.
+all means (point estimates, bootstrap replicates, jackknife). Outputs carry the suffix _FORnan. The earlier FOR = 0 version (a10) was removed after v1.1.
 Usage: python a10b_apacc_referral_bca_FORnan.py OUTDIR"""
 import sys
 import numpy as np, pandas as pd
