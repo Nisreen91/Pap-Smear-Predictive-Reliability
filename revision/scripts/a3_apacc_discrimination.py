@@ -108,7 +108,8 @@ UAs = UA.groupby(['method', 'target']).agg(units_with_difference=('n_differ', la
 # FOR: undefined (NaN) vs the original clip-to-1 convention (which reports 0 when no predicted-Normal image is retained)
 rf = pd.read_csv(f'{RC.REPO}/results/apacc/apacc_referral_per_unit.csv')
 rf['FOR_nan'] = np.where(rf.retained_pred_normal > 0, rf.retained_FN / rf.retained_pred_normal.replace(0, np.nan), np.nan)
-FORc = rf.groupby(['config', 'target_cov']).agg(FOR_original=('FN_rate_among_retained_pred_normal', 'mean'),
+rf['FOR_clip1'] = rf.retained_FN / rf.retained_pred_normal.clip(lower=1)  # v1.0 convention, recomputed explicitly
+FORc = rf.groupby(['config', 'target_cov']).agg(FOR_original=('FOR_clip1', 'mean'),
                                                  FOR_excluding_undefined=('FOR_nan', 'mean'),
                                                  n_undefined=('FOR_nan', lambda x: int(x.isna().sum()))).reset_index()
 FORc = FORc[FORc.n_undefined > 0]

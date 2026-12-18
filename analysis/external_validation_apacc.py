@@ -129,7 +129,9 @@ def main(a):
                                       normal_retained_frac=float((ret & (y == 0)).sum() / (y == 0).sum())))
     df = pd.DataFrame(rows); RF = pd.DataFrame(refer); TP = pd.DataFrame(temps)
     RF['retained_risk'] = RF.retained_errors / RF.retained.clip(lower=1)
-    RF['FN_rate_among_retained_pred_normal'] = RF.retained_FN / RF.retained_pred_normal.clip(lower=1)
+    # FOR is undefined (NaN) when no predicted-Normal image is retained; pandas means skip NaN, so such
+    # evaluations are excluded from averages (v1.1 correction; v1.0 reported 0 for these cases).
+    RF['FN_rate_among_retained_pred_normal'] = RF.retained_FN / RF.retained_pred_normal.where(RF.retained_pred_normal > 0)
     metrics = ['accuracy', 'macro_f1', 'auroc', 'sensitivity', 'specificity', 'FN', 'FP', 'ece15', 'ece10', 'ece20', 'ece15_mass',
                'nll', 'brier', 'aurc', 'aurc_original', 'zero_err_cov']
     g = df.groupby('config', sort=False)[metrics]

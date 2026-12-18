@@ -39,19 +39,21 @@ requirements-training.txt   Training and inference (Colab)
 
 ## Datasets
 
-**Herlev.** This dataset has 917 single-cell images in seven subtypes (Jantzen et al., 2005). The three normal subtypes are mapped to Normal (242 images) and the four abnormal subtypes to Abnormal (675 images). The images are not redistributed here. `training/herlev_seed42_training.py` downloads a public copy from Kaggle (`yuvrajsinhachowdhury/herlev-dataset`). The additional-seed notebook checks that the images are byte-identical to the ones used in the study, using a per-file MD5 digest.
+**Herlev.** Version used: the public Kaggle copy `yuvrajsinhachowdhury/herlev-dataset`. This dataset has 917 single-cell images in seven subtypes (Jantzen et al., 2005). The three normal subtypes are mapped to Normal (242 images) and the four abnormal subtypes to Abnormal (675 images). The images are not redistributed here. `training/herlev_seed42_training.py` downloads this copy. The additional-seed notebook checks that the images are byte-identical to the ones used in the study, using a per-file MD5 digest.
 
-**APACC.** This dataset is described in Kupas et al., *Scientific Data* 11, 743 (2024), https://doi.org/10.1038/s41597-024-03596-3. It is hosted on OSF (project `fp2xe`) under CC BY 4.0. The official test split was used, with 5,826 healthy images (Normal) and 576 unhealthy images (Abnormal) from 20 smears, 6,402 images in total. The `rubbish` and `bothcells` images were excluded. The images are not redistributed here. The inference notebook downloads them from OSF and checks each file against the OSF MD5. `data/apacc_test_manifest.csv` lists every image that was used.
+**APACC.** This dataset is described in Kupas et al., *Scientific Data* 11, 743 (2024), https://doi.org/10.1038/s41597-024-03596-3. It is hosted on OSF (project `fp2xe`) under CC BY 4.0. Version used: the official test split defined by the dataset authors, which has 18,595 images from 20 smears. Its 5,826 healthy images (Normal) and 576 unhealthy images (Abnormal) were analyzed, 6,402 images in total. The 11,757 `rubbish` and 436 `bothcells` images were excluded because neither maps to a single binary label, and no predictions were generated for them. The images are not redistributed here. The inference notebook downloads them from OSF and checks each file against the OSF MD5. `data/apacc_test_manifest.csv` lists every image that was used.
 
 The shared files contain image file names, labels and model outputs only. Model checkpoints are not included because of their size.
 
 ## Methods in brief
 
-- **Splits:** stratified 5-fold cross-validation (`random_state=42`). Within each fold, 15% of the training portion is held out as a calibration subset (stratified, `random_state=123`). The folds and calibration subsets are identical for all five training seeds (42, 123, 456, 789, 2026), which gives 25 fold-by-seed evaluations per configuration.
+- **Splits:** stratified 5-fold cross-validation (`random_state=42`). Folds are indexed 0 to 4 in file names and CSV files and numbered 1 to 5 in the article (index 1 is fold 2). Within each fold, 15% of the training portion is held out as a calibration subset (stratified, `random_state=123`). The folds and calibration subsets are identical for all five training seeds (42, 123, 456, 789, 2026), which gives 25 fold-by-seed evaluations per configuration.
 - **Training:** ImageNet-pretrained `swin_tiny_patch4_window7_224` and `tiny_vit_5m_224` (timm) are fine-tuned on Herlev for 15 epochs.
   - Batch 32; AdamW (lr 1e-4, weight decay 1e-4); label smoothing 0.1.
   - 2-epoch warmup followed by cosine decay.
   - Inverse-class-frequency `WeightedRandomSampler` computed within each fold's model-training subset.
+  - A single fixed hyperparameter configuration was used for all runs. There was no hyperparameter search, no early stopping and no checkpoint selection; the final-epoch weights were saved and used.
+- **Seed-42 runs (documentation limits):** the original seed-42 runs used the same training code, hyperparameters, data augmentation and timm pretrained initialization procedure as the other seeds. Their software versions, hardware, pretrained checkpoint identifiers and per-epoch logs were not recorded, so identical pretrained weights cannot be confirmed. Per-run training logs in `results/training_logs/` exist for the 40 additional-seed runs only. A sensitivity analysis excluding seed 42 is provided (`a8_exclude_seed42.py`, Supplementary Table SN2).
 - **Calibration:** temperature scaling fitted on the calibration subset by minimizing NLL (bounded search on [0.25, 5]).
 - **Ensembles:**
   - H2-Uncal: average of the uncalibrated member probabilities.
@@ -59,7 +61,7 @@ The shared files contain image file names, labels and model outputs only. Model 
   - H2-CalAfter: one temperature fitted after averaging.
 - **Metrics:**
   - Discrimination: accuracy, macro-F1, AUROC, sensitivity, specificity.
-  - Calibration: ECE (15 equal-width bins; also 10, 20 and 15 equal-mass bins), NLL, Brier score.
+  - Calibration: ECE (15 equal-width bins; also 10, 20 and 15 equal-mass bins, and nine binning schemes in the revision), NLL, Brier score. The Brier score is summed over both classes (range 0 to 2), which is twice the binary Brier score of the Abnormal-class probability.
   - Selective prediction: standard empirical AURC and zero-error coverage, with confidence = maximum softmax probability.
 - **Referral:** confidence thresholds are selected on the calibration subset for target coverages of 50% to 90% and applied unchanged to the test fold. Class-specific errors among retained predictions are reported with Wilson 95% intervals.
 - **Statistics (v1.0, original submission):** corrected resampled t-test (Nadeau and Bengio; test/train ratio 0.25) with Holm adjustment within each comparison. All comparisons are exploratory.
@@ -92,7 +94,7 @@ python analysis/external_validation_apacc.py --seed42_dir data/herlev_logits/see
 python figures/make_result_figures.py outputs/herlev outputs/apacc outputs/figures
 ```
 
-With the versions in `requirements.txt`, the files in `outputs/` match the reference files in `results/`. The figures match the published figures.
+With the versions in `requirements.txt`, the files in `outputs/` match the reference files in `results/`; Excel workbooks differ only in their creation timestamp. The figures match the published figures.
 
 The main output files are:
 - `herlev_revision_results.xlsx`: per-fold metrics, paired tests, temperatures, referral and diagnostics.
@@ -101,7 +103,7 @@ The main output files are:
 
 ## Revision analyses (v1.1)
 
-Release **v1.0** is the version that accompanied the original submission. Release **v1.1** adds the analyses run for the minor revision requested by the reviewers of *Cancers*. Everything from v1.0 is unchanged: the training code, data, original analysis scripts and the reference results in `results/`. No model was retrained. The revision scripts import the original modules in `analysis/` without modifying them, and they reuse the same temperatures, probabilities, thresholds and metric definitions.
+Release **v1.0** is the version that accompanied the original submission. Release **v1.1** adds the analyses run for the minor revision requested by the reviewers of *Cancers*. Everything from v1.0 is unchanged except the single correction described below: the training code, data, original analysis scripts and the reference results in `results/`. No model was retrained, and no new experiment was run. The v1.0 release keeps the files exactly as they accompanied the original submission. The revision scripts import the original modules in `analysis/` without modifying them, and they reuse the same temperatures, probabilities, thresholds and metric definitions.
 
 ### Statistical inference
 
@@ -113,11 +115,21 @@ The revision replaced the corrected resampled t-test with a **paired cluster boo
 - **Multiplicity:** Holm adjustment across the ten metrics within each comparison. The hypotheses, comparison families and significance level (0.05) are those of v1.0.
 - **Scope:** because the partitions are fixed, the inference reflects variability from test images (or smears) and training seeds, but not from drawing new training sets.
 - **Original test kept as a sensitivity analysis:** the v1.0 test (`NB-5`) and other variants are recomputed in `a6_test_sensitivity.py`.
-- **False omission rate (FOR):** undefined (NaN) when no predicted-Normal image is retained. Such evaluations are excluded from means (`a10b_apacc_referral_bca_FORnan.py`).
+- **False omission rate (FOR):** undefined (NaN) when no predicted-Normal image is retained. Such evaluations are excluded from means (see the correction below and `a10b_apacc_referral_bca_FORnan.py`).
+
+### Correction in v1.1: undefined false omission rate
+
+In v1.0, `analysis/external_validation_apacc.py` divided by `max(1, retained predicted-Normal count)`, so an evaluation that retained no predicted-Normal image received an FOR of 0. This happened once on APACC: H2-CalFirst at the 50% target, seed 42, fold 2 (fold index 1 in the files). In v1.1, FOR is stored as NaN (a blank cell in the CSV) in that case, and means skip it. The mean FOR of H2-CalFirst at the 50% target is therefore 4.22% over the 24 evaluations in which FOR is defined (v1.0: 4.05% over 25, counting the undefined value as 0); see Supplementary Table S12. No other value changed. No Herlev evaluation had an empty predicted-Normal group.
+
+Files changed by this correction:
+- `analysis/external_validation_apacc.py`: one line (FOR is NaN when the denominator is 0).
+- `results/apacc/apacc_referral_per_unit.csv`: one cell (row seed 42, fold 1, H2-CalFirst, target 0.5) is now blank.
+- `results/apacc/apacc_external_validation_results.xlsx`: the same cell in `Referral_perUnit`, and the corresponding mean in `Referral_summary`.
+- `revision/scripts/a3_apacc_discrimination.py`: its comparison of the two conventions now recomputes the v1.0 convention explicitly, so its output is unchanged.
 
 ### Script map
 
-All scripts are in `revision/scripts/`, and their reference outputs are in `revision/results/`. Labels such as `SN2` in script names and docstrings are working labels used during the revision. The final table and figure numbers are those of the published article.
+All scripts are in `revision/scripts/`, and their reference outputs are in `revision/results/`. Labels such as `SN2` in script, file and sheet names are working labels used during the revision and do not always match the article numbering (for example, `figSN2_matched_coverage` is Figure N1, and the sheets `TableSN1_Herlev` and `TableSN2_APACC` correspond to Supplementary Tables S8 and SN1). The table under "Article tables and figures" gives the final correspondence.
 
 | Script | What it computes | Reference outputs |
 |---|---|---|
@@ -141,7 +153,40 @@ All scripts are in `revision/scripts/`, and their reference outputs are in `revi
 | `make_figSN2_apacc_pr_calibration.py` | APACC precision-recall and Abnormal-class calibration figure | `A6/figSN2_apacc_pr_calibration*` |
 | `make_figSN3_herlev_abnormal_reliability.py` | Herlev Abnormal-class reliability diagram | `A5/figSN3_*` |
 
-`revision/results/A7_fig/` holds an intermediate version of the APACC figure, kept for traceability. The bootstrap cache of `a3` (a pickle file) is not included, because the script recreates it.
+`revision/results/A7_fig/` holds an intermediate version of the APACC figure, kept for traceability. In the final v1.1 check, `revision/results/A6/A7_apacc_unit_points.csv` was regenerated with the current script; the earlier copy had an extra `zero_err_cov` column, identical to the one in `results/apacc/apacc_per_unit_metrics.csv`. The bootstrap cache of `a3` (a pickle file) is not included, because the script recreates it.
+
+### Article tables and figures
+
+Outputs are written to the folders given on the command lines in this README; `results/` and `revision/results/` hold the reference copies.
+
+| Article item | Script | Reference output |
+|---|---|---|
+| Figures 1, 2, 4 and Table 9 | Conceptual; not generated by code | n.a. |
+| Tables 1 to 3, Figure 3 | Dataset description (counts in `data/herlev_fold_assignments_verified.csv` and `data/apacc_test_manifest.csv`; images are not redistributed) | n.a. |
+| Tables 4, 5 and 7 | `analysis/herlev_revision_analysis.py` | `results/herlev/herlev_revision_results.xlsx` (`Summary_mean_SD`, `Temperature_summary`), `per_fold_per_seed_metrics.csv` |
+| Table 6 | `analysis/herlev_revision_analysis.py` | `herlev_revision_results.xlsx` (`Referral_devThresholds`) |
+| Figures 5 to 8 | `figures/make_result_figures.py` | figure files written to the output folder |
+| Table 8 | `analysis/external_validation_apacc.py`; BCa intervals from `a7_apacc_means_bca.py` | `results/apacc/`, `revision/results/A6/A7_apacc_means_bca.csv` |
+| Figure 9 | `make_fig9_revision.py` (writes `fig9_apacc_external_validation.*`) | `revision/results/A6/fig9_apacc_external_validation_revised.*` |
+| Figure N1 | `a11_matched_coverage_curves.py`, `make_figSN2_matched_coverage.py` | `revision/results/A6/A11_*`, `figSN2_matched_coverage_curves.*` |
+| Tables S1, S3, S4, S9 and S10 | `analysis/herlev_revision_analysis.py` | `herlev_revision_results.xlsx`, `per_fold_per_seed_metrics.csv` |
+| Table S2 | `analysis/herlev_revision_analysis.py` (temperatures); subset sizes from `data/herlev_fold_assignments_verified.csv` | `herlev_revision_results.xlsx` (`Temperatures`) |
+| Tables S5, S6 and S7 | `analysis/herlev_revision_analysis.py` | `herlev_revision_results.xlsx` (`Referral_perFold`, `Disagreement`, `Conf_correct_incorrect`, `Selection_*`) |
+| Table S8 (Herlev paired comparisons) | `a6_test_sensitivity.py`, `a6_postprocess.py`, `a6_bca.py`, `a6_report.py` | `revision/results/A6/A6_herlev_methods.csv`, `A6_statistical_test_sensitivity.xlsx` (`TableSN1_Herlev`) |
+| Table S11 | `analysis/external_validation_apacc.py`, `a7_apacc_means_bca.py` | `results/apacc/`, `revision/results/A6/A7_*` |
+| Table S12 | `analysis/external_validation_apacc.py` (FOR corrected in v1.1) | `results/apacc/apacc_external_validation_results.xlsx` (`Referral_summary`), `apacc_referral_per_unit.csv` |
+| Table SN1 (APACC paired comparisons) | the `a6_*` scripts | `revision/results/A6/A6_apacc_methods.csv`, `A6_statistical_test_sensitivity.xlsx` (`TableSN2_APACC`) |
+| Table SN2 | `a8_exclude_seed42.py` | `revision/results/A6/A8_*` |
+| Table SN3 and Figure SN1 | `a1_selective_stats.py`; BCa intervals of the excess-AURC differences from the `a6_*` scripts | `revision/results/A1/`, `A6/A6_herlev_methods.csv` |
+| Table SN4 | `a10b_apacc_referral_bca_FORnan.py` | `revision/results/A6/A10_apacc_referral_bca_FORnan.csv` |
+| Table SN5 | `a11_matched_coverage_curves.py` | `revision/results/A6/A11_*`, `A10_apacc_matched_coverage_FORnan.csv` |
+| Table SN6 and Figure SN2 | `a12_apacc_reference_bca.py`, `a3_apacc_discrimination.py`, `make_figSN2_apacc_pr_calibration.py` | `revision/results/A6/A12_*`, `A3/`, `A6/figSN2_apacc_pr_calibration.*` |
+| Table SN7 | `a4_apacc_decomposition.py` | `revision/results/A4/` |
+| Table SN8 | `a5_calibration_robustness.py`, `a5d_calfirst_wide_T.py` | `revision/results/A5/` (`Temp_bound_summary`, `Temp_at_bound_units`, `A5d_*`) |
+| Table SN9 | `a5_calibration_robustness.py`, `a5e_complementarity_recovery.py` | `revision/results/A5/` (`Complementarity_*`, `A5e_*`) |
+| Table SN10 | `a5_calibration_robustness.py` | `revision/results/A5/` (`ECE_conf_by_scheme`, `Mean_ECE_order`) |
+| Figure SN3 | `make_figSN3_herlev_abnormal_reliability.py` | `revision/results/A5/figSN3_*` |
+| Table SN11 | `a13_herlev_referral_bca.py` | `revision/results/A6/A13_herlev_referral_bca.csv` |
 
 ### Running the revision analyses
 
