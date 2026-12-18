@@ -53,7 +53,7 @@ The shared files contain image file names, labels and model outputs only. Model 
   - 2-epoch warmup followed by cosine decay.
   - Inverse-class-frequency `WeightedRandomSampler` computed within each fold's model-training subset.
   - A single fixed hyperparameter configuration was used for all runs. There was no hyperparameter search, no early stopping and no checkpoint selection; the final-epoch weights were saved and used.
-- **Seed-42 runs (documentation limits):** the original seed-42 runs used the same training code, hyperparameters, data augmentation and timm pretrained initialization procedure as the other seeds. Their software versions, hardware, pretrained checkpoint identifiers and per-epoch logs were not recorded, so identical pretrained weights cannot be confirmed. Per-run training logs in `results/training_logs/` exist for the 40 additional-seed runs only. A sensitivity analysis excluding seed 42 is provided (`a8_exclude_seed42.py`, Supplementary Table SN2).
+- **Seed-42 runs (documentation limits):** the original seed-42 runs used the same training code, hyperparameters, data augmentation and timm pretrained initialization procedure as the other seeds. Their software versions, hardware, pretrained checkpoint identifiers and per-epoch logs were not recorded, so identical pretrained weights cannot be confirmed. Per-run training logs in `results/training_logs/` exist for the 40 additional-seed runs only. A sensitivity analysis excluding seed 42 is provided (`a8_exclude_seed42.py`, Supplementary Table S14).
 - **Calibration:** temperature scaling fitted on the calibration subset by minimizing NLL (bounded search on [0.25, 5]).
 - **Ensembles:**
   - H2-Uncal: average of the uncalibrated member probabilities.
@@ -129,7 +129,7 @@ Files changed by this correction:
 
 ### Script map
 
-All scripts are in `revision/scripts/`, and their reference outputs are in `revision/results/`. Labels such as `SN2` in script, file and sheet names are working labels used during the revision and do not always match the article numbering (for example, `figSN2_matched_coverage` is Figure N1, and the sheets `TableSN1_Herlev` and `TableSN2_APACC` correspond to Supplementary Tables S8 and SN1). The table under "Article tables and figures" gives the final correspondence.
+All scripts are in `revision/scripts/`, and their reference outputs are in `revision/results/`. Labels such as `SN2` in script, file and sheet names are working labels used during the revision and do not always match the article numbering (for example, `figSN2_matched_coverage` is Figure 10, and the sheets `TableSN1_Herlev` and `TableSN2_APACC` correspond to Supplementary Tables S8 and S13). The table under "Article tables and figures" gives the final correspondence.
 
 | Script | What it computes | Reference outputs |
 |---|---|---|
@@ -168,25 +168,25 @@ Outputs are written to the folders given on the command lines in this README; `r
 | Figures 5 to 8 | `figures/make_result_figures.py` | figure files written to the output folder |
 | Table 8 | `analysis/external_validation_apacc.py`; BCa intervals from `a7_apacc_means_bca.py` | `results/apacc/`, `revision/results/A6/A7_apacc_means_bca.csv` |
 | Figure 9 | `make_fig9_revision.py` (writes `fig9_apacc_external_validation.*`) | `revision/results/A6/fig9_apacc_external_validation_revised.*` |
-| Figure N1 | `a11_matched_coverage_curves.py`, `make_figSN2_matched_coverage.py` | `revision/results/A6/A11_*`, `figSN2_matched_coverage_curves.*` |
+| Figure 10 | `a11_matched_coverage_curves.py`, `make_figSN2_matched_coverage.py` | `revision/results/A6/A11_*`, `figSN2_matched_coverage_curves.*` |
 | Tables S1, S3, S4, S9 and S10 | `analysis/herlev_revision_analysis.py` | `herlev_revision_results.xlsx`, `per_fold_per_seed_metrics.csv` |
 | Table S2 | `analysis/herlev_revision_analysis.py` (temperatures); subset sizes from `data/herlev_fold_assignments_verified.csv` | `herlev_revision_results.xlsx` (`Temperatures`) |
 | Tables S5, S6 and S7 | `analysis/herlev_revision_analysis.py` | `herlev_revision_results.xlsx` (`Referral_perFold`, `Disagreement`, `Conf_correct_incorrect`, `Selection_*`) |
 | Table S8 (Herlev paired comparisons) | `a6_test_sensitivity.py`, `a6_postprocess.py`, `a6_bca.py`, `a6_report.py` | `revision/results/A6/A6_herlev_methods.csv`, `A6_statistical_test_sensitivity.xlsx` (`TableSN1_Herlev`) |
 | Table S11 | `analysis/external_validation_apacc.py`, `a7_apacc_means_bca.py` | `results/apacc/`, `revision/results/A6/A7_*` |
 | Table S12 | `analysis/external_validation_apacc.py` (FOR corrected in v1.1) | `results/apacc/apacc_external_validation_results.xlsx` (`Referral_summary`), `apacc_referral_per_unit.csv` |
-| Table SN1 (APACC paired comparisons) | the `a6_*` scripts | `revision/results/A6/A6_apacc_methods.csv`, `A6_statistical_test_sensitivity.xlsx` (`TableSN2_APACC`) |
-| Table SN2 | `a8_exclude_seed42.py` | `revision/results/A6/A8_*` |
-| Table SN3 and Figure SN1 | `a1_selective_stats.py`; BCa intervals of the excess-AURC differences from the `a6_*` scripts | `revision/results/A1/`, `A6/A6_herlev_methods.csv` |
-| Table SN4 | `a10b_apacc_referral_bca_FORnan.py` | `revision/results/A6/A10_apacc_referral_bca_FORnan.csv` |
-| Table SN5 | `a11_matched_coverage_curves.py` | `revision/results/A6/A11_*`, `A10_apacc_matched_coverage_FORnan.csv` |
-| Table SN6 and Figure SN2 | `a12_apacc_reference_bca.py`, `a3_apacc_discrimination.py`, `make_figSN2_apacc_pr_calibration.py` | `revision/results/A6/A12_*`, `A3/`, `A6/figSN2_apacc_pr_calibration.*` |
-| Table SN7 | `a4_apacc_decomposition.py` | `revision/results/A4/` |
-| Table SN8 | `a5_calibration_robustness.py`, `a5d_calfirst_wide_T.py` | `revision/results/A5/` (`Temp_bound_summary`, `Temp_at_bound_units`, `A5d_*`) |
-| Table SN9 | `a5_calibration_robustness.py`, `a5e_complementarity_recovery.py` | `revision/results/A5/` (`Complementarity_*`, `A5e_*`) |
-| Table SN10 | `a5_calibration_robustness.py` | `revision/results/A5/` (`ECE_conf_by_scheme`, `Mean_ECE_order`) |
-| Figure SN3 | `make_figSN3_herlev_abnormal_reliability.py` | `revision/results/A5/figSN3_*` |
-| Table SN11 | `a13_herlev_referral_bca.py` | `revision/results/A6/A13_herlev_referral_bca.csv` |
+| Table S13 (APACC paired comparisons) | the `a6_*` scripts | `revision/results/A6/A6_apacc_methods.csv`, `A6_statistical_test_sensitivity.xlsx` (`TableSN2_APACC`) |
+| Table S14 | `a8_exclude_seed42.py` | `revision/results/A6/A8_*` |
+| Table S15 and Figure S1 | `a1_selective_stats.py`; BCa intervals of the excess-AURC differences from the `a6_*` scripts | `revision/results/A1/`, `A6/A6_herlev_methods.csv` |
+| Table S16 | `a10b_apacc_referral_bca_FORnan.py` | `revision/results/A6/A10_apacc_referral_bca_FORnan.csv` |
+| Table S17 | `a11_matched_coverage_curves.py` | `revision/results/A6/A11_*`, `A10_apacc_matched_coverage_FORnan.csv` |
+| Table S18 and Figure S2 | `a12_apacc_reference_bca.py`, `a3_apacc_discrimination.py`, `make_figSN2_apacc_pr_calibration.py` | `revision/results/A6/A12_*`, `A3/`, `A6/figSN2_apacc_pr_calibration.*` |
+| Table S19 | `a4_apacc_decomposition.py` | `revision/results/A4/` |
+| Table S20 | `a5_calibration_robustness.py`, `a5d_calfirst_wide_T.py` | `revision/results/A5/` (`Temp_bound_summary`, `Temp_at_bound_units`, `A5d_*`) |
+| Table S21 | `a5_calibration_robustness.py`, `a5e_complementarity_recovery.py` | `revision/results/A5/` (`Complementarity_*`, `A5e_*`) |
+| Table S22 | `a5_calibration_robustness.py` | `revision/results/A5/` (`ECE_conf_by_scheme`, `Mean_ECE_order`) |
+| Figure S3 | `make_figSN3_herlev_abnormal_reliability.py` | `revision/results/A5/figSN3_*` |
+| Table S23 | `a13_herlev_referral_bca.py` | `revision/results/A6/A13_herlev_referral_bca.csv` |
 
 ### Running the revision analyses
 
