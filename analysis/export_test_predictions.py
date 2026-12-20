@@ -2,11 +2,11 @@
 Usage: python analysis/export_test_predictions.py --seed42_dir data/herlev_logits/seed42 \
          --multiseed_dir data/herlev_logits/additional_seeds --folds data/herlev_fold_assignments_verified.csv \
          --out outputs/herlev/herlev_test_predictions_with_ids_5seeds.csv
-Probabilities are P(Abnormal). Temperatures are fitted on each run's calibration subset (herlev_revision_analysis.build_configs)."""
+Probabilities are P(Abnormal). Temperatures are fitted on each run's calibration subset (herlev_analysis.build_configs)."""
 import argparse, os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import herlev_revision_analysis as H
+import herlev_analysis as H
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--seed42_dir', required=True); ap.add_argument('--multiseed_dir', required=True)
